@@ -1,0 +1,14 @@
+/* Append at the end of style.css */
+#combat-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #1e293b;
+    z-index: 1;
+}
+
+#combat-result-modal {
+    z-index: 20;
+}

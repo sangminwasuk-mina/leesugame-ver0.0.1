@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비행선 로그라이크 (Airship Roguelike)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <div class="glass-panel main-menu">
+                <h1 class="game-title">SKYWARD<br><span class="subtitle">AEROSPACE</span></h1>
+                <div class="menu-buttons">
+                    <button id="btn-start" class="btn primary-btn">게임 시작</button>
+                    <button id="btn-achievements" class="btn secondary-btn">도전과제</button>
+                    <button id="btn-scores" class="btn secondary-btn">스코어보드</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Initial Placement Screen -->
+        <div id="placement-screen" class="screen">
+            <div class="header">
+                <h2 id="placement-title">초기 비행선 세팅</h2>
+                <p id="placement-subtitle">시작 건물을 비행선 갑판에 배치하세요.</p>
+            </div>
+            <div class="layout-container">
+                <!-- Left Column -->
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+                    <div class="inventory-panel glass-panel">
+                        <h3>보유 건물</h3>
+                        <div id="initial-inventory" class="inventory-grid">
+                            <!-- Buildings injected by JS -->
+                        </div>
+                    </div>
+                    
+                    <!-- Structure Shop Panel (unlocked by Blacksmith) -->
+                    <div id="structure-shop-panel" class="inventory-panel glass-panel hidden">
+                        <h3>🛠️ 구조물 상점 (대장간)</h3>
+                        <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;">원하는 구조물을 구매하세요.</p>
+                        <div id="structure-shop-grid" style="display:flex; flex-direction:column; gap:8px;">
+                            <!-- Structure items injected by JS -->
+                        </div>
+                        
+                        <h4 style="margin-top:1.5rem; margin-bottom:0.5rem; color:#cbd5e1;">보유 구조물</h4>
+                        <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;">전투 구조물을 드래그해 갑판에 배치하세요.</p>
+                        <div id="owned-structures-grid" class="inventory-grid">
+                            <!-- Owned structures injected by JS -->
+                        </div>
+                    </div>
+
+                </div> <!-- End Left Column -->
+
+                <!-- Right Column -->
+                <div style="display:flex; flex-direction:column; gap:1rem; width:100%;">
+                    <div class="deck-panel glass-panel" style="height:100%; display:flex; flex-direction:column;">
+                        <div class="deck-tabs" style="display:flex; gap:10px; margin-bottom:1rem;">
+                            <button id="tab-deck" class="btn primary-btn" style="flex:1;">비행선 갑판</button>
+                            <button id="tab-battlefield" class="btn secondary-btn" style="flex:1;">전장 시각화</button>
+                        </div>
+                        
+                        <!-- Deck View -->
+                        <div id="view-deck" style="flex:1;">
+                            <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;">보유 건물을 드래그하여 패시브 효과를 획득하세요.</p>
+                            <div id="placement-deck" class="deck-grid">
+                                <!-- 4x4 Grid injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Battlefield View -->
+                        <div id="view-battlefield" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+                            <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;">전투 시 유닛이 생성될 위치와 구조물을 배치하세요.</p>
+                            <div id="placement-battlefield" class="battlefield-grid" style="flex:1; border:2px dashed rgba(255,255,255,0.1); border-radius:8px; padding:10px; background:rgba(0,0,0,0.2);">
+                                <!-- Battlefield Grid injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="squad-panel" class="inventory-panel glass-panel hidden" style="margin-top:1rem;">
+                <h3>⚔️ 부대 관리</h3>
+                <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:1rem;">병종을 선택해 부대를 편성하세요.</p>
+                <div id="squad-list" class="squad-list">
+                    <!-- Squads injected by JS -->
+                </div>
+            </div>
+            
+            <div class="footer-actions">
+                <button id="btn-confirm-placement" class="btn primary-btn">출항하기</button>
+                <button id="btn-return-map" class="btn secondary-btn hidden">맵으로 돌아가기</button>
+            </div>
+        </div>
+
+        <!-- Map & Journey Screen -->
+        <div id="map-screen" class="screen">
+            <div class="top-bar glass-panel">
+                <div class="resources">
+                    <span class="res-item">🚩 스테이지 <span id="res-stage">1</span></span>
+                    <span class="res-item"><i class="icon">💰</i> <span id="res-gold">100</span></span>
+                    <span class="res-item"><i class="icon">👥</i> <span id="res-pop">0</span>/<span id="res-maxpop">10</span></span>
+                    <span class="res-item"><i class="icon">⚔️</i> <span id="res-power">5</span></span>
+                </div>
+                <button id="btn-view-deck" class="btn small-btn">비행선 정비 (갑판으로)</button>
+            </div>
+            
+            <div class="map-container">
+                <!-- SVG map generated by JS -->
+                <svg id="route-map"></svg>
+                <div id="nodes-container"></div>
+            </div>
+        </div>
+        
+        <!-- Encounter Modal -->
+        <div id="encounter-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <h2 id="encounter-title">조우!</h2>
+                <p id="encounter-desc">알 수 없는 현상이 발생했습니다.</p>
+                <div id="encounter-actions" class="modal-actions">
+                    <!-- Buttons injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden Reward Modal -->
+        <div id="hidden-reward-modal" class="modal hidden">
+            <div class="modal-content glass-panel" style="width: 500px;">
+                <h2>✨ 전리품 획득!</h2>
+                <p>무시무시한 군단을 물리치고 200G와 전리품을 얻었습니다!<br>세 개의 건물 중 하나를 무료로 획득하세요.</p>
+                <div id="hidden-reward-options" style="display:flex; gap:10px; margin-top:20px; justify-content:center;">
+                    <!-- Options injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Combat Screen -->
+        <div id="combat-screen" class="screen">
+            <div class="top-bar glass-panel" style="z-index: 10;">
+                <h2>전투 중!</h2>
+                <div class="resources">
+                    <span class="res-item">내 부대: <span id="combat-my-squads">0</span></span>
+                    <span class="res-item">적 부대: <span id="combat-enemy-squads">0</span></span>
+                </div>
+                <button id="btn-auto-battle" class="btn auto-battle-btn">⚡ 자동전투 OFF</button>
+            </div>
+            <canvas id="combat-canvas"></canvas>
+            
+            <!-- Unit Deployment UI -->
+            <div id="combat-deployment-ui" class="glass-panel" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 10px; padding: 10px;">
+                <!-- Deployment icons injected by JS -->
+            </div>
+            
+            <div id="combat-result-modal" class="modal hidden">
+                <div class="modal-content glass-panel">
+                    <h2 id="combat-result-title">전투 종료</h2>
+                    <p id="combat-result-desc"></p>
+                    <button id="btn-combat-continue" class="btn primary-btn">계속하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="main.js"></script>
+    <script src="combat.js"></script>
+</body>
+</html>
